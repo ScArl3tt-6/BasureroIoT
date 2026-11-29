@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1059783164078",
+    "project_id": "basureroiot-genesis",
+    "storage_bucket": "basureroiot-genesis.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1059783164078:android:83b51cd4c44d4059562d3f",
+        "android_client_info": {
+          "package_name": "com.example.basureroiot"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqKm1l7Rd3v_d-Bi9cHKHaL8UUUnXQD7U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

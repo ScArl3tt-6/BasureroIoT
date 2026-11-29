@@ -1,16 +1,24 @@
 package com.example.basureroiot.data
 
-// object: una sola copia para toda la app. Guarda quién inició sesión.
-// Si usuario es null, nadie ha iniciado sesión.
+// object: una sola copia para toda la app. Guarda quién inició sesión (la cuenta de Firebase).
+// Si uid es null, nadie ha iniciado sesión.
 object Sesion {
-    var usuario: Usuario? = null
+    var uid: String? = null
+        private set
+    var correo: String = ""
+        private set
+    var rol: String = ""
         private set
 
-    fun iniciar(nuevo: Usuario) {
-        usuario = nuevo
+    fun iniciar(nuevoUid: String, nuevoCorreo: String, nuevoRol: String) {
+        uid = nuevoUid
+        correo = nuevoCorreo
+        rol = nuevoRol
     }
 
     fun cerrar() {
-        usuario = null
+        uid = null
+        correo = ""
+        rol = ""
     }
 }

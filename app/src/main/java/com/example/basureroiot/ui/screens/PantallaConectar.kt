@@ -27,7 +27,8 @@ fun tienePermisoBluetooth(contexto: Context): Boolean {
             PackageManager.PERMISSION_GRANTED
 }
 
-// Pantalla para elegir el HC-05 y conectarse. Cuando la conexión resulta bien, llama a onConectado.
+// Pantalla para elegir el HC-05 y conectarse (ya no hay simulador: solo el basurero real).
+// Cuando la conexión resulta bien, llama a onConectado.
 @Composable
 fun PantallaConectar(onConectado: () -> Unit) {
     val contexto = LocalContext.current
@@ -81,21 +82,12 @@ fun PantallaConectar(onConectado: () -> Unit) {
                 Text("Actualizar lista")
             }
             Button(
-                onClick = { elegido?.let { ConexionBasurero.conectar(it.direccion, false) } },
+                onClick = { elegido?.let { ConexionBasurero.conectar(it.direccion) } },
                 enabled = elegido != null && estado !is EstadoConexion.Conectando,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Conectar")
             }
-        }
-
-        HorizontalDivider()
-        Text("Para probar sin el Arduino (por ejemplo en el emulador):")
-        OutlinedButton(
-            onClick = { ConexionBasurero.conectar("", true) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Usar simulador")
         }
     }
 }
