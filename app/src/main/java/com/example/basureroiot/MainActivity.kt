@@ -1,6 +1,7 @@
 package com.example.basureroiot
 
 import android.os.Bundle
+import com.example.basureroiot.seguridad.Seguridad
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
