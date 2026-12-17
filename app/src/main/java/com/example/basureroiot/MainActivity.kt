@@ -14,6 +14,7 @@ import com.example.basureroiot.ui.theme.BasureroIoTTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Seguridad.iniciar(applicationContext)
         setContent {
             // Tema de la app: colores y tipografías
             BasureroIoTTheme {

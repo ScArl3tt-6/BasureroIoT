@@ -11,6 +11,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
 import java.text.SimpleDateFormat
+import java.security.MessageDigest
 import java.util.Date
 import java.util.Locale
 
@@ -183,8 +184,11 @@ object Repositorio {
 
     // ---------- Bloqueo de cuentas (solo el administrador puede quitarlo) ----------
 
-    // El id del documento es el correo en minúsculas.
-    private fun idBloqueo(correo: String) = correo.trim().lowercase()
+    // El id del documento es una huella SHA-256 del correo (no se ve el correo).
+    private fun idBloqueo(correo: String): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest(correo.trim().lowercase().toByteArray())
+            .joinToString("") { "%02x".format(it) }
 
     // Pregunta a Firebase si esa cuenta está bloqueada. Si no hay internet responde false:
     // en ese caso el login igualmente falla con el aviso "Sin internet".
@@ -198,7 +202,7 @@ object Repositorio {
     // documento en Firebase Console (Firestore > bloqueos).
     fun bloquearCuenta(correo: String) {
         val datos = hashMapOf(
-            "correo" to idBloqueo(correo),
+            "correo" to correo.trim().lowercase(),
             "fecha" to FieldValue.serverTimestamp()
         )
         bd.collection("bloqueos").document(idBloqueo(correo)).set(datos)
@@ -228,7 +232,7 @@ object Repositorio {
     // Se llama cuando falla una contraseña. Así el administrador ve los intentos fallidos.
     fun intentoFallido(correo: String, numero: Int) {
         val datos = hashMapOf(
-            "correo" to correo,
+            "correo" to idBloqueo(correo),   // huella SHA-256, ya no se guarda el correo en claro
             "intento" to numero,
             "fecha" to FieldValue.serverTimestamp()
         )

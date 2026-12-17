@@ -13,12 +13,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.basureroiot.bluetooth.ConexionBasurero
 import com.example.basureroiot.bluetooth.DispositivoEmparejado
 import com.example.basureroiot.bluetooth.EstadoConexion
 import com.example.basureroiot.bluetooth.listarEmparejados
+import com.example.basureroiot.seguridad.Seguridad
 
 // ¿Tiene la app el permiso de Bluetooth? (en Android 11 o menos no hace falta pedirlo)
 fun tienePermisoBluetooth(contexto: Context): Boolean {
@@ -41,6 +43,12 @@ fun PantallaConectar(onConectado: () -> Unit) {
     var elegido by remember { mutableStateOf<DispositivoEmparejado?>(null) }
     val estado = ConexionBasurero.estado
 
+    // Clave secreta del basurero (la misma que tiene el Arduino). No está en el código: se guarda cifrada.
+    var claveGuardada by remember { mutableStateOf(Seguridad.hayClave()) }
+    var cambiandoClave by remember { mutableStateOf(false) }
+    var claveNueva by remember { mutableStateOf("") }
+    var avisoClave by remember { mutableStateOf("") }
+
     // Si hay permiso, se carga la lista de dispositivos emparejados.
     LaunchedEffect(permiso) {
         if (permiso) dispositivos = listarEmparejados()
@@ -59,6 +67,42 @@ fun PantallaConectar(onConectado: () -> Unit) {
     ) {
         Text(text = "Conectar", style = MaterialTheme.typography.headlineMedium)
         Text(text = "Estado: " + ConexionBasurero.textoEstado())
+
+        if (!claveGuardada || cambiandoClave) {
+            Text(text = "Clave del basurero", style = MaterialTheme.typography.titleMedium)
+            Text("Escribe la clave secreta que tiene grabada el Arduino. Se guarda cifrada en este celular; no está dentro del código de la app.")
+            OutlinedTextField(
+                value = claveNueva,
+                onValueChange = { claveNueva = it },
+                label = { Text("Clave del basurero") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = {
+                    if (claveNueva.length < 8 || claveNueva.length > 64) {
+                        avisoClave = "La clave debe tener entre 8 y 64 caracteres"
+                    } else if (Seguridad.guardarClave(claveNueva)) {
+                        claveGuardada = true
+                        cambiandoClave = false
+                        claveNueva = ""
+                        avisoClave = ""
+                    } else {
+                        avisoClave = "No se pudo guardar la clave"
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Guardar clave")
+            }
+            if (avisoClave.isNotEmpty()) Text(avisoClave)
+        } else {
+            Text("Clave del basurero: guardada en este celular (cifrada).")
+            OutlinedButton(onClick = { cambiandoClave = true }) {
+                Text("Cambiar clave")
+            }
+        }
 
         if (!permiso) {
             Text("Para conectarte al basurero la app necesita el permiso de Bluetooth.")
@@ -83,7 +127,7 @@ fun PantallaConectar(onConectado: () -> Unit) {
             }
             Button(
                 onClick = { elegido?.let { ConexionBasurero.conectar(it.direccion) } },
-                enabled = elegido != null && estado !is EstadoConexion.Conectando,
+                enabled = claveGuardada && elegido != null && estado !is EstadoConexion.Conectando,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Conectar")
